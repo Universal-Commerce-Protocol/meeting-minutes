@@ -43,6 +43,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: circle-back-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   preview:
     name: Circle-Back Preview
@@ -75,7 +79,7 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: read  # Read repository contents; cross-repo writes use ORG_TRIAGE_TOKEN
+      contents: read  # Read repository contents; cross-repo writes use ucp-automation GitHub App token
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -86,6 +90,18 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s .github/scripts -p "test_circle_back.py" -v
 
+      - name: Generate GitHub App Token
+        id: app-token
+        if: github.event_name == 'push' || inputs.apply
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ucp,ucp-schema,conformance,samples,python-sdk,js-sdk,.github
+          permission-issues: write
+          permission-pull-requests: write
+
       - name: Run Circle-Back
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -93,6 +109,6 @@ jobs:
           INPUT_MINUTES_FILE: ${{ inputs.minutes_file }}
           INPUT_APPLY: ${{ inputs.apply }}
           ORG_OWNER: ${{ github.repository_owner }}
-          ORG_TRIAGE_TOKEN: ${{ (github.event_name == 'push' || inputs.apply) && secrets.ORG_TRIAGE_TOKEN || '' }}
+          ORG_TRIAGE_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .github/scripts/circle_back.py
