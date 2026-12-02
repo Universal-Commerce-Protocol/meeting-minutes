@@ -31,7 +31,10 @@ Use `# UCP {DOMAIN} Tech Council ({ABBR}) Meeting - {YYYY-MM-DD}`:
 - Newly chartered DTCs (e.g., B2B, Services): use the official council name and
   abbreviation from `tc/<domain>/README.md` or the council charter. _(Note:
   onboarding a new domain slug also requires adding it to `VALID_DOMAINS` in
-  `.github/scripts/validate_minutes.py`.)_
+  `.github/scripts/validate_minutes.py` and adding a matching `tc/<domain>/**`
+  rule to `org-tools/governance/rules/meeting-minutes-rules.yml` in
+  `Universal-Commerce-Protocol/.github`; without that rule, PRs fall through to
+  the `governance-council` fallback.)_
 
 ## Canonical Format (Held TC Session)
 
@@ -142,7 +145,8 @@ During Step 6's human review gate (in chat, **not** written into the minutes
 file), if discussed PRs/Issues reached clear outcomes, optionally summarize
 proposed GitHub Project board updates for the chair to execute manually:
 
-- Move discussed items to `Approved`, `Follow-up`, or `Redirected`
+- Move discussed items to `Approved`, `Follow-up / Revisions`, or
+  `Redirected / Declined`
 - Remove `gov:tc-meeting` where live discussion concluded
 - Set target release milestone on approved items
 - Leave PR link-back comments to `circle-back.yml` on merge (do not duplicate)

@@ -97,7 +97,7 @@ Names and organizations follow the [approved member roster](<approved-roster-url
 
 DWG-specific rules:
 
-- **Attendance roster note:** Include the `Names and organizations follow the [approved member roster](<approved-roster-url>) rather than the meeting record's transcription of spoken names. Corrections welcome inline.` line under `## Attendance`, linking to the approved member roster URL cited in `tc/<domain>/dwg/<slug>/README.md` `## Participants` (for example, `https://github.com/Universal-Commerce-Protocol/ucp/issues/682#issuecomment-5376312142` for Bulk Product Discovery; if a DWG README has no separate charter roster link, link to its `README.md#participants` section).
+- **Attendance roster note:** Include the `Names and organizations follow the [approved member roster](<approved-roster-url>) rather than the meeting record's transcription of spoken names. Corrections welcome inline.` line under `## Attendance`, linking to the approved member roster URL cited in `tc/<domain>/dwg/<slug>/README.md` `## Participants` (for example, `https://github.com/Universal-Commerce-Protocol/ucp/issues/682#issuecomment-5376312142` for Bulk Product Discovery; if a DWG README has no separate charter roster link, link to its participants section with the relative path `../README.md#participants`, since minutes live one directory below the README, in `<YYYY>/`).
 - **Attendance variant:** Default to `- **Present:** Name (Organization), ...`
   (works across all meeting tools). When full invitee attendance metadata with
   strikethrough is available (e.g., from a `.docx` Meet export) and the DWG's

@@ -57,7 +57,9 @@ Accept any of these inputs (no vendor-specific cloud CLI required):
   exports all tabs in a single file and preserves strikethrough formatting
   (`<w:strike/>`) on absent invitees. Inspect `.docx` XML (`word/document.xml`)
   with Python's standard library (`zipfile` + `xml.etree.ElementTree`) so
-  struck-through names are distinguished from present attendees.
+  struck-through names are distinguished from present attendees. Treat a run as
+  struck through only when `<w:strike>` is present and its `w:val` is absent or
+  truthy; `w:val="0"` or `w:val="false"` explicitly turns strikethrough off.
 - **`.md`, `.txt`, `.vtt`, `.srt`**, or **pasted text** in chat.
 - **Shared transcript rules:** Treat the raw Transcript tab as ground truth over
   AI-generated Summary/Next Steps tabs (which can mis-transcribe protocol terms
@@ -77,12 +79,18 @@ Check these before creating any files or branches:
    has not explicitly confirmed cancellation, stop and ask. If multiple
    conflicting records exist for the same date, stop and ask which one is
    canonical.
-2. **Already published or in-flight:** Check whether the target file already
-   exists on `main` (`git cat-file -e <main-ref>:<target-path>`) or in an open
-   PR (`gh pr list --repo Universal-Commerce-Protocol/meeting-minutes --state open --json number,files`;
-   if `gh` is unavailable/unauthenticated, fall back to
-   `curl -sS "https://api.github.com/repos/Universal-Commerce-Protocol/meeting-minutes/pulls?state=open"`).
-   If it does, stop and notify the user instead of opening a duplicate PR.
+2. **Already published or in-flight:** When online, refresh the remote ref
+   first (`git fetch <remote> main`), because a stale clone can miss minutes
+   that are already merged. Then check whether the target file already exists
+   on `main` (`git cat-file -e <remote>/main:<target-path>`) or in an open PR
+   (`gh pr list --repo Universal-Commerce-Protocol/meeting-minutes --state open --json number,title,files`).
+   If `gh` is unavailable/unauthenticated, fall back to the public REST API:
+   list open PRs with
+   `curl -sS "https://api.github.com/repos/Universal-Commerce-Protocol/meeting-minutes/pulls?state=open"`
+   (PR metadata only, no changed files), then read each PR's changed paths from
+   `curl -sS "https://api.github.com/repos/Universal-Commerce-Protocol/meeting-minutes/pulls/<number>/files"`,
+   or match on PR title and date if rate-limited. If the target file exists in
+   either place, stop and notify the user instead of opening a duplicate PR.
 3. **DWG status check:** For DWG runs, also run the `**Status:** Active` check
    in `references/dwg.md`.
 
@@ -233,12 +241,18 @@ gh api repos/Universal-Commerce-Protocol/meeting-minutes --jq '.permissions.push
 _(If `gh` is unavailable, inspect `git remote -v` and use manual git push + the
 GitHub web PR link.)_
 
+Before switching branches, run `git status` and confirm the only pending change
+is the `<target-path>` drafted in Step 6. It is a new untracked file, so it
+carries across the branch switch unchanged. Write the PR body to a temporary
+file outside the repository (or pipe it in with `--body-file -`) so no stray
+body file is left in the working tree.
+
 ### Path A: Direct push access (`true`)
 
 ```bash
 git checkout main && git pull --ff-only
 git checkout -b docs/minutes-<branch-slug>-<YYYY-MM-DD>
-# write <target-path>
+# <target-path> is already written (Step 6)
 git add <target-path>
 git commit -m "docs: add <meeting-label> minutes for <YYYY-MM-DD>"
 git push -u origin docs/minutes-<branch-slug>-<YYYY-MM-DD>
@@ -246,7 +260,7 @@ gh pr create --repo Universal-Commerce-Protocol/meeting-minutes \
   --base main --head "docs/minutes-<branch-slug>-<YYYY-MM-DD>" \
   --title "docs: add <meeting-label> minutes for <YYYY-MM-DD>" \
   --reviewer <chair-handle> --reviewer <notable-1> --reviewer <notable-2> \
-  --body-file <body.md>
+  --body-file <body-file>
 ```
 
 - Select `<chair-handle>`, `<notable-1>`, and `<notable-2>` using the ranking
@@ -269,14 +283,14 @@ gh pr create --repo Universal-Commerce-Protocol/meeting-minutes \
 # Ensure a personal fork exists and `upstream` points to Universal-Commerce-Protocol/meeting-minutes
 git fetch upstream
 git checkout -b docs/minutes-<branch-slug>-<YYYY-MM-DD> upstream/main
-# write <target-path>
+# <target-path> is already written (Step 6)
 git add <target-path>
 git commit -m "docs: add <meeting-label> minutes for <YYYY-MM-DD>"
 git push -u origin docs/minutes-<branch-slug>-<YYYY-MM-DD>
 gh pr create --repo Universal-Commerce-Protocol/meeting-minutes \
   --base main --head "<your-github-user>:docs/minutes-<branch-slug>-<YYYY-MM-DD>" \
   --title "docs: add <meeting-label> minutes for <YYYY-MM-DD>" \
-  --body-file <body.md>
+  --body-file <body-file>
 ```
 
 - **Do not** call private org Teams APIs, Collaborators APIs, guess GitHub
