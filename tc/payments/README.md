@@ -6,7 +6,7 @@ Responsible for building and maintaining the core specification for the Payments
 - **Membership announcement:** [Announcing the new Payments Tech Council members](https://github.com/Universal-Commerce-Protocol/ucp/discussions/798)
 - **Minutes begin:** 2026
 
-Minutes are filed as `<YYYY>/<YYYY-MM-DD>.md`. No minutes have been published yet.
+Minutes are filed under [`2026/`](2026/) as `YYYY-MM-DD.md`.
 
 ## Domain Working Groups
 
