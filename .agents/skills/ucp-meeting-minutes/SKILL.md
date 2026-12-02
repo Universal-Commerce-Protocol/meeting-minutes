@@ -310,8 +310,8 @@ gh pr create --repo Universal-Commerce-Protocol/meeting-minutes \
 > absorbed via squash merge. Squashing creates new commit objects, so the
 > originals never become ancestors of `main` and every PR from that branch
 > re-proposes all of them, which drags former contributors into the `cla/google`
-> check and hard-blocks the merge. This is what stalled #34 for two weeks.
-> Always branch fresh from `origin/main` (or `upstream/main` on a fork).
+> check and hard-blocks the merge. Always branch fresh from `origin/main` (or
+> `upstream/main` on a fork).
 
 ### PR Description & Post-Open Checks
 
